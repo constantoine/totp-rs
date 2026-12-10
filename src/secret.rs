@@ -90,6 +90,7 @@ impl Secret {
     /// ```
     #[cfg(feature = "alloc")]
     #[cfg_attr(docsrs, doc(cfg(feature = "alloc")))]
+    #[must_use]
     pub const fn new(bytes: Box<[u8]>) -> Self {
         Self {
             bytes: ByteStorage::Heap(bytes),
@@ -119,6 +120,7 @@ impl Secret {
     /// let sec = Secret::new_stack(bytes);
     /// assert_eq!(sec.as_bytes(), &bytes);
     /// ```
+    #[must_use]
     pub const fn new_stack(bytes: [u8; 20]) -> Self {
         Self {
             bytes: ByteStorage::Stack(bytes),
@@ -136,6 +138,7 @@ impl Secret {
     /// let sec_bytes = sec.as_bytes();
     /// assert_eq!(sec_bytes, &bytes);
     /// ```
+    #[must_use]
     pub const fn as_bytes(&self) -> &[u8] {
         self.bytes.as_bytes()
     }
@@ -161,11 +164,16 @@ impl Secret {
     /// ```
     #[cfg(feature = "gen_secret")]
     #[cfg_attr(docsrs, doc(cfg(feature = "gen_secret")))]
+    #[must_use]
     pub fn generate() -> Self {
         Self::from(generate_random_bytes())
     }
 
     /// Parse a Base32 encoded string and use that as the bytes for a [`Secret`].
+    ///
+    /// # Errors
+    ///
+    /// Returns [`SecretParseError::ParseBase32`] if the input is invalid base32.
     ///
     /// See also [`to_base32`](Self::to_base32).
     ///
@@ -214,6 +222,7 @@ impl Secret {
     /// ```
     #[cfg(feature = "alloc")]
     #[cfg_attr(docsrs, doc(cfg(feature = "alloc")))]
+    #[must_use]
     pub fn to_base32(&self) -> String {
         base32::encode(RFC4648_ALPHABET, self.bytes.as_bytes())
     }
@@ -505,7 +514,7 @@ impl core::fmt::Display for Secret {
     /// ```
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         for b in self.as_bytes() {
-            write!(f, "{:02x}", b)?;
+            write!(f, "{b:02x}")?;
         }
 
         Ok(())
@@ -670,7 +679,8 @@ fn decode_base32_stack(input: &str) -> Option<([u8; 20], usize)> {
         bits += 5;
         if bits >= 8 {
             bits -= 8;
-            out[len] = (acc >> bits) as u8;
+            // The accumulator retains earlier groups; extract only the next byte.
+            out[len] = (acc >> bits).to_le_bytes()[0];
             len += 1;
         }
     }
@@ -682,6 +692,8 @@ fn decode_base32_stack(input: &str) -> Option<([u8; 20], usize)> {
 /// variant by length: a 20-byte secret is kept on the stack. With `alloc`, any
 /// other length spills to the heap; without it, only an empty secret is allowed.
 #[cfg(feature = "serde")]
+// Without `alloc`, unsupported secret lengths return a deserialization error.
+#[cfg_attr(feature = "alloc", allow(clippy::unnecessary_wraps))]
 fn secret_from_bytes<E: serde::de::Error>(bytes: &[u8]) -> Result<Secret, E> {
     if bytes.len() == 20 {
         // The length check guarantees this conversion succeeds.
@@ -748,7 +760,7 @@ pub(crate) fn generate_random_bytes() -> [u8; 20] {
 #[cfg(feature = "alloc")]
 const RFC4648_ALPHABET: base32::Alphabet = base32::Alphabet::Rfc4648 { padding: false };
 
-/// Abstraction to allow for no_alloc secrets, or secrets on the heap.
+/// Abstraction to allow for `no_alloc` secrets, or secrets on the heap.
 #[cfg_attr(feature = "zeroize", derive(zeroize::Zeroize, zeroize::ZeroizeOnDrop))]
 #[non_exhaustive]
 enum ByteStorage {
@@ -797,12 +809,12 @@ mod tests {
         let base32_str = String::from(BASE32);
         let secret_raw = Secret::from(BYTES);
         let secret_base32 = Secret::try_from_base32(base32_str).unwrap();
-        println!("{}", secret_raw);
+        println!("{secret_raw}");
         // `Display` exposes the secret as hex on explicit request.
         assert_eq!(&secret_raw.to_string(), BYTES_DISPLAY);
         assert_eq!(&secret_base32.to_string(), BYTES_DISPLAY);
         // `Debug` should not leak the secret as it is not always requested explicitly.
-        assert_eq!(format!("{:?}", secret_base32), "REDACTED");
+        assert_eq!(format!("{secret_base32:?}"), "REDACTED");
     }
 
     #[test]
@@ -978,8 +990,8 @@ mod serde_tests {
         use alloc::format;
         use alloc::vec::Vec;
 
-        for len in 0..=41usize {
-            let bytes: Vec<u8> = (0..len).map(|i| (i as u8).wrapping_mul(7)).collect();
+        for len in 0..=41u8 {
+            let bytes: Vec<u8> = (0..len).map(|i| i.wrapping_mul(7)).collect();
             let secret = Secret::from(bytes.as_slice());
             assert_eq!(
                 format!("{}", super::Base32Display(&bytes)),
@@ -998,9 +1010,9 @@ mod serde_tests {
         use super::{RFC4648_ALPHABET, decode_base32_stack};
         use alloc::vec::Vec;
 
-        for len in 0..=20usize {
+        for len in 0..=20u8 {
             let bytes: Vec<u8> = (0..len)
-                .map(|i| (i as u8).wrapping_mul(13).wrapping_add(3))
+                .map(|i| i.wrapping_mul(13).wrapping_add(3))
                 .collect();
             let encoded = Secret::from(bytes.as_slice()).to_base32();
 

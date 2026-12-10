@@ -11,6 +11,6 @@ fn main() {
         .build()
         .unwrap();
 
-    println!("base32 {} ; raw {}", secret_base_32, secret);
+    println!("base32 {secret_base_32} ; raw {secret}");
     println!("code from base32:\t{}", totp.generate_current());
 }

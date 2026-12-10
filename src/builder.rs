@@ -26,8 +26,9 @@ impl Default for Builder {
 
 impl Builder {
     /// New [Builder] for [Totp].
-    /// If `gen_secret` is enabled, [Self::build] and [Self::build_noncompliant] will generate a new, safe-to-use, secret. [Self::new] does not generate it eagerly.
-    /// in case `gen_secret` is enabled, [Totp::default] will be equivalent to calling [Self::new] followed by [Self::build_noncompliant].
+    /// If `gen_secret` is enabled, [`Self::build`] and [`Self::build_noncompliant`] will generate a new, safe-to-use, secret. [`Self::new`] does not generate it eagerly.
+    /// in case `gen_secret` is enabled, [`Totp::default`] will be equivalent to calling [`Self::new`] followed by [`Self::build_noncompliant`].
+    #[must_use]
     pub fn new() -> Self {
         Builder {
             algorithm: Algorithm::SHA1,
@@ -47,7 +48,8 @@ impl Builder {
     ///
     /// <div class="warning">Not all clients support other algorithms than SHA-1, and some will silently accept them and use SHA-1 under the hood.</div>
     ///
-    /// Unless called, the default value will be Algorithm::SHA1.
+    /// Unless called, the default value will be `Algorithm::SHA1`.
+    #[must_use]
     pub fn with_algorithm(mut self, algorithm: Algorithm) -> Self {
         self.algorithm = algorithm;
 
@@ -59,6 +61,7 @@ impl Builder {
     /// <div class="warning">Due to how the algorithm works, a value of 10 or more will panic upon trying to generate a code.</div>
     ///
     /// Unless called, the default value will be 6.
+    #[must_use]
     pub fn with_digits(mut self, digits: u8) -> Self {
         self.digits = digits;
 
@@ -70,7 +73,8 @@ impl Builder {
     ///
     /// Unless called, and if feature `gen_secret` is enabled, a random 160bits secret from a strong source will be the default value.
     ///
-    /// If feature `gen_secret` is not enabled, then not calling this method will result in [Self::build] to fail.
+    /// If feature `gen_secret` is not enabled, then not calling this method will result in [`Self::build`] to fail.
+    #[must_use]
     pub fn with_secret(mut self, secret: impl Into<Secret>) -> Self {
         self.secret = Some(secret.into());
 
@@ -82,6 +86,7 @@ impl Builder {
     /// Anything more is sketchy, and anyone recommending more is, by definition, ugly and stupid.
     ///
     /// Unless called, the default value will be 1.
+    #[must_use]
     pub fn with_skew(mut self, skew: u16) -> Self {
         self.skew = skew;
 
@@ -91,6 +96,7 @@ impl Builder {
     /// Duration in seconds of a step. The recommended value per [rfc-6238](https://tools.ietf.org/html/rfc6238#section-5.2) is 30 seconds.
     ///
     /// Unless called, the default value will be 30.
+    #[must_use]
     pub fn with_step_duration(mut self, step_duration: u64) -> Self {
         self.step_duration = step_duration;
 
@@ -105,6 +111,7 @@ impl Builder {
     /// QR helpers), which return `TotpError::AccountNameNotSet` if it was never set.</div>
     #[cfg(feature = "otpauth")]
     #[cfg_attr(docsrs, doc(cfg(feature = "otpauth")))]
+    #[must_use]
     pub fn with_account_name(mut self, account_name: impl Into<alloc::boxed::Box<str>>) -> Self {
         self.account_name = account_name.into();
 
@@ -119,6 +126,7 @@ impl Builder {
     /// You should not have any need to unset it, but in case you do, you would need to call it with `None::<&str>`, as a bare `None` lacks type information.
     #[cfg(feature = "otpauth")]
     #[cfg_attr(docsrs, doc(cfg(feature = "otpauth")))]
+    #[must_use]
     pub fn with_issuer(mut self, issuer: Option<impl Into<alloc::boxed::Box<str>>>) -> Self {
         self.issuer = issuer.map(Into::into);
 
@@ -146,7 +154,7 @@ impl Builder {
     /// # Errors
     ///
     /// - If the `digits` or `secret` size are invalid.
-    /// - If secret was not set using [Self::with_secret] and the feature `gen_secret` is not enabled.
+    /// - If secret was not set using [`Self::with_secret`] and the feature `gen_secret` is not enabled.
     /// - If `step_duration` is 0.
     /// - If `issuer` or `account_name` contain the character ':' (`otpauth` feature).
     ///
@@ -178,7 +186,7 @@ impl Builder {
 
         #[cfg(feature = "otpauth")]
         {
-            crate::rfc::assert_issuer_valid(&self.issuer)?;
+            crate::rfc::assert_issuer_valid(self.issuer.as_deref())?;
 
             // Allow an empty account name to ensure enabling `otpauth` does not break
             // existing code.

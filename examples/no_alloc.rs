@@ -14,5 +14,5 @@ pub fn main() {
     let secret = Secret::new_stack(*b"12345678901234567890");
 
     let totp: Totp = Builder::new().with_secret(secret).build().unwrap();
-    let _token = totp.generate(12345678);
+    let _token = totp.generate(12_345_678);
 }

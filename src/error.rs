@@ -77,20 +77,18 @@ impl core::fmt::Display for TotpError {
         match self {
             TotpError::SecretTooShort { bits } => write!(
                 f,
-                "The length of the shared secret MUST be at least 128 bits, got {} bits",
-                bits
+                "The length of the shared secret MUST be at least 128 bits, got {bits} bits"
             ),
             TotpError::InvalidDigits { digits } => {
                 #[cfg(not(feature = "steam"))]
                 {
-                    write!(f, "Digits must be 6, 7, or 8, not {}", digits)
+                    write!(f, "Digits must be 6, 7, or 8, not {digits}")
                 }
                 #[cfg(feature = "steam")]
                 {
                     write!(
                         f,
-                        "Digits must be 6, 7, or 8 (or exactly 5 for the Steam algorithm), not {}",
-                        digits
+                        "Digits must be 6, 7, or 8 (or exactly 5 for the Steam algorithm), not {digits}"
                     )
                 }
             }
@@ -100,31 +98,31 @@ impl core::fmt::Display for TotpError {
                 "Secret was not set in builder. Consider using the `gen_secret` feature"
             ),
             #[cfg(feature = "otpauth")]
-            TotpError::UrlParse(e) => write!(f, "Error parsing URL: {}", e),
+            TotpError::UrlParse(e) => write!(f, "Error parsing URL: {e}"),
             #[cfg(feature = "otpauth")]
-            TotpError::InvalidAlgorithm { cause } => write!(f, "{}", cause),
+            TotpError::InvalidAlgorithm { cause } => write!(f, "{cause}"),
             #[cfg(feature = "otpauth")]
             TotpError::InvalidScheme { scheme } => {
-                write!(f, "Scheme must be \"otpauth\", not \"{}\"", scheme)
+                write!(f, "Scheme must be \"otpauth\", not \"{scheme}\"")
             }
             #[cfg(feature = "otpauth")]
             TotpError::InvalidHost { host } => {
                 #[cfg(not(feature = "steam"))]
                 {
-                    write!(f, "Host must be \"totp\", not \"{}\"", host)
+                    write!(f, "Host must be \"totp\", not \"{host}\"")
                 }
                 #[cfg(feature = "steam")]
                 {
-                    write!(f, "Host must be \"totp\" or \"steam\", not \"{}\"", host)
+                    write!(f, "Host must be \"totp\" or \"steam\", not \"{host}\"")
                 }
             }
             #[cfg(feature = "otpauth")]
             TotpError::StepParse { step } => {
-                write!(f, "Could not parse step \"{}\" as a number", step)
+                write!(f, "Could not parse step \"{step}\" as a number")
             }
             #[cfg(feature = "otpauth")]
             TotpError::DigitsParse { digits } => {
-                write!(f, "Could not parse digits \"{}\" as a number", digits)
+                write!(f, "Could not parse digits \"{digits}\" as a number")
             }
             #[cfg(feature = "otpauth")]
             TotpError::AccountNameNotSet => {
@@ -134,8 +132,7 @@ impl core::fmt::Display for TotpError {
             TotpError::InvalidAccountName { account_name } => {
                 write!(
                     f,
-                    "Account name cannot contain ':', found in \"{}\"",
-                    account_name
+                    "Account name cannot contain ':', found in \"{account_name}\""
                 )
             }
             #[cfg(feature = "otpauth")]
@@ -144,21 +141,20 @@ impl core::fmt::Display for TotpError {
             }
             #[cfg(feature = "otpauth")]
             TotpError::AccountNameDecode { account_name } => {
-                write!(f, "Could not URL-decode account name \"{}\"", account_name)
+                write!(f, "Could not URL-decode account name \"{account_name}\"")
             }
             #[cfg(feature = "otpauth")]
             TotpError::InvalidIssuer { issuer } => {
-                write!(f, "Issuer cannot contain ':', found in \"{}\"", issuer)
+                write!(f, "Issuer cannot contain ':', found in \"{issuer}\"")
             }
             #[cfg(feature = "otpauth")]
             TotpError::IssuerDecode { issuer } => {
-                write!(f, "Could not URL-decode issuer \"{}\"", issuer)
+                write!(f, "Could not URL-decode issuer \"{issuer}\"")
             }
             #[cfg(feature = "otpauth")]
             TotpError::IssuerMismatch { path, query } => write!(
                 f,
-                "Issuer mismatch: path contains \"{}\" but query parameter contains \"{}\"",
-                path, query
+                "Issuer mismatch: path contains \"{path}\" but query parameter contains \"{query}\""
             ),
             #[cfg(feature = "qr")]
             TotpError::UrlTooLong { url } => write!(

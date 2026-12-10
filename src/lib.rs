@@ -112,7 +112,7 @@ fn system_time() -> u64 {
 
 /// TOTP holds informations as to how to generate an auth code and validate it. Its [secret](struct.Totp.html#structfield.secret) field is sensitive data, treat it accordingly.
 ///
-/// Comparison via [PartialEq] uses [Secret]'s constant-time equality for the secret field.
+/// Comparison via [`PartialEq`] uses [Secret]'s constant-time equality for the secret field.
 #[derive(Debug, Clone, PartialEq, Eq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "zeroize", derive(zeroize::Zeroize, zeroize::ZeroizeOnDrop))]
@@ -153,25 +153,29 @@ pub struct Totp {
 
 impl Totp {
     /// Get currently used [Algorithm].
-    /// See [Builder::with_algorithm] for more details on this value.
+    /// See [`Builder::with_algorithm`] for more details on this value.
+    #[must_use]
     pub const fn algorithm(&self) -> Algorithm {
         self.algorithm
     }
 
     /// Get how many digits the generated code will be made of.
-    /// See [Builder::with_digits] for more details on this value.
+    /// See [`Builder::with_digits`] for more details on this value.
+    #[must_use]
     pub const fn digits(&self) -> u8 {
         self.digits
     }
 
     /// Get how many steps behind or forward are accepted to account for network skew.
-    /// See [Builder::with_skew] for more details on this value.
+    /// See [`Builder::with_skew`] for more details on this value.
+    #[must_use]
     pub const fn skew(&self) -> u16 {
         self.skew
     }
 
     /// Get how many seconds a step lasts.
-    /// See [Builder::with_step_duration] for more details on this value.
+    /// See [`Builder::with_step_duration`] for more details on this value.
+    #[must_use]
     pub const fn step(&self) -> u64 {
         self.step
     }
@@ -180,7 +184,8 @@ impl Totp {
     #[cfg_attr(docsrs, doc(cfg(feature = "otpauth")))]
     /// Get the name of the issuer who created this Totp.
     /// This value is not always provided.
-    /// See [Builder::with_issuer] for more details on this value.
+    /// See [`Builder::with_issuer`] for more details on this value.
+    #[must_use]
     pub fn issuer(&self) -> Option<&str> {
         self.issuer.as_deref()
     }
@@ -188,7 +193,8 @@ impl Totp {
     #[cfg(feature = "otpauth")]
     #[cfg_attr(docsrs, doc(cfg(feature = "otpauth")))]
     /// Name of the account the Totp was issued for.
-    /// See [Builder::with_account_name] for more details on this value.
+    /// See [`Builder::with_account_name`] for more details on this value.
+    #[must_use]
     pub const fn account_name(&self) -> &str {
         &self.account_name
     }
@@ -220,9 +226,9 @@ impl core::fmt::Display for Totp {
     }
 }
 
-/// Default as set in [Builder::new].
+/// Default as set in [`Builder::new`].
 /// This implementation shall remain, to avoid breaking compatibility.
-/// Use [Self::secret] to retrieve the newly generated secret.
+/// Use [`Self::secret`] to retrieve the newly generated secret.
 #[cfg(feature = "gen_secret")]
 #[cfg_attr(docsrs, doc(cfg(feature = "gen_secret")))]
 impl Default for Totp {
@@ -234,7 +240,8 @@ impl Default for Totp {
 }
 
 impl Totp {
-    /// Will sign the given timestamp. Most users will want to interact with [Self::generate].
+    /// Will sign the given timestamp. Most users will want to interact with [`Self::generate`].
+    #[must_use]
     pub fn sign(&self, time: u64) -> impl AsRef<[u8]> {
         self.algorithm.sign(self.secret.as_ref(), time / self.step)
     }
@@ -243,13 +250,15 @@ impl Totp {
     ///
     /// # Panics
     ///
-    /// Panic if [Self::digits] is >= 10, or >= 7 if this [Self::algorithm] == [Algorithm::Steam].
+    /// Panic if [`Self::digits`] is >= 10, or >= 7 if this [`Self::algorithm`] == [`Algorithm::Steam`].
+    #[must_use]
     pub fn generate(&self, time: u64) -> Token {
         Token::from_signature(self.algorithm, self.digits, self.sign(time).as_ref())
     }
 
     /// Returns the timestamp of the first second for the next step
     /// given the provided timestamp in seconds.
+    #[must_use]
     pub fn next_step(&self, time: u64) -> u64 {
         let step = time / self.step;
 
@@ -264,6 +273,7 @@ impl Totp {
     /// Panics if system time is set before Unix Epoch.
     #[cfg(feature = "std")]
     #[cfg_attr(docsrs, doc(cfg(feature = "std")))]
+    #[must_use]
     pub fn next_step_current(&self) -> u64 {
         self.next_step(system_time())
     }
@@ -275,6 +285,7 @@ impl Totp {
     /// Panics if system time is set before Unix Epoch.
     #[cfg(feature = "std")]
     #[cfg_attr(docsrs, doc(cfg(feature = "std")))]
+    #[must_use]
     pub fn ttl(&self) -> u64 {
         self.step - (system_time() % self.step)
     }
@@ -286,6 +297,7 @@ impl Totp {
     /// Panics if system time is set before Unix Epoch.
     #[cfg(feature = "std")]
     #[cfg_attr(docsrs, doc(cfg(feature = "std")))]
+    #[must_use]
     pub fn generate_current(&self) -> Token {
         self.generate(system_time())
     }
@@ -302,12 +314,14 @@ impl Totp {
     ///
     /// # Panics
     ///
-    /// Panic if [Self::digits] is >= 10, or >= 7 if this [Self::algorithm] == [Algorithm::Steam].
+    /// Panic if [`Self::digits`] is >= 10, or >= 7 if this [`Self::algorithm`] == [`Algorithm::Steam`].
+    #[must_use]
     pub fn check(&self, token: &str, time: u64) -> Option<u64> {
         let token = Token::try_from_formatted_string(self.algorithm, self.digits, token)?;
 
         let origin = time / self.step;
-        let mut window = origin.saturating_sub(self.skew as u64)..=(origin + self.skew as u64);
+        let mut window =
+            origin.saturating_sub(u64::from(self.skew))..=(origin + u64::from(self.skew));
         window.find(|&counter| self.generate(counter * self.step) == token)
     }
 
@@ -326,11 +340,13 @@ impl Totp {
     /// Panics if system time is set before Unix Epoch.
     #[cfg(feature = "std")]
     #[cfg_attr(docsrs, doc(cfg(feature = "std")))]
+    #[must_use]
     pub fn check_current(&self, token: &str) -> Option<u64> {
         self.check(token, system_time())
     }
 
     /// Provides access to the secret used by this [`Totp`] instance.
+    #[must_use]
     pub const fn secret(&self) -> &Secret {
         &self.secret
     }
@@ -346,7 +362,7 @@ impl Totp {
     /// # Errors
     ///
     /// This will return an error in case the URL gets too long to encode into a QR code.
-    /// This would require the to_url method to generate an url bigger than 2000 characters,
+    /// This would require the `to_url` method to generate an url bigger than 2000 characters,
     /// Which would be too long for some browsers anyway.
     ///
     /// It will also return an error in case it can't encode the qr into a png.
@@ -362,7 +378,7 @@ impl Totp {
     /// # Errors
     ///
     /// This will return an error in case the URL gets too long to encode into a QR code.
-    /// This would require the to_url method to generate an url bigger than 2000 characters,
+    /// This would require the `to_url` method to generate an url bigger than 2000 characters,
     /// Which would be too long for some browsers anyway.
     ///
     /// It will also return an error in case it can't encode the qr into a png.
@@ -500,9 +516,9 @@ mod tests {
             .with_step_duration(30)
             .with_secret("TestSecretSuperSecret".as_bytes())
             .build_noncompliant();
-        assert!(totp.next_step(0) == 30);
-        assert!(totp.next_step(29) == 30);
-        assert!(totp.next_step(30) == 60);
+        assert_eq!(totp.next_step(0), 30);
+        assert_eq!(totp.next_step(29), 30);
+        assert_eq!(totp.next_step(30), 60);
     }
 
     #[test]
@@ -512,12 +528,13 @@ mod tests {
             .with_step_duration(30)
             .with_secret("TestSecretSuperSecret".as_bytes())
             .build_noncompliant();
-        assert!(totp.next_step_current() == totp.next_step(system_time()));
+        assert_eq!(totp.next_step_current(), totp.next_step(system_time()));
     }
 
     #[test]
     #[cfg(feature = "qr")]
     fn generates_qr() {
+        use core::fmt::Write as _;
         use qrcodegen_image::qrcodegen;
         use sha2::{Digest, Sha512};
 
@@ -537,7 +554,10 @@ mod tests {
 
         // Create hash from image
         let hash_digest = Sha512::digest(data);
-        let hash_hex: String = hash_digest.iter().map(|b| format!("{b:02x}")).collect();
+        let hash_hex = hash_digest.iter().fold(String::new(), |mut hex, byte| {
+            write!(hex, "{byte:02x}").unwrap();
+            hex
+        });
         assert_eq!(
             hash_hex.as_str(),
             "fbb0804f1e4f4c689d22292c52b95f0783b01b4319973c0c50dd28af23dbbbe663dce4eb05a7959086d9092341cb9f103ec5a9af4a973867944e34c063145328"
@@ -618,7 +638,7 @@ mod tests {
     fn check_totp_display_implementation() {
         let totp = Builder::new().build_noncompliant();
 
-        assert!(!totp.to_string().is_empty());
+        assert_ne!(totp.to_string(), "");
     }
 
     /// Pins the serde wire format of the whole [`Totp`] struct: field names,

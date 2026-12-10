@@ -94,14 +94,14 @@ impl Token {
             }
             #[cfg(feature = "steam")]
             Algorithm::Steam => {
-                let radix = STEAM_CHARS.len();
+                let radix = STEAM_RADIX;
                 let mut value = 0;
                 let mut place = 1;
                 let mut bytes = string.as_bytes();
 
                 while let [byte, rest @ ..] = bytes {
                     let mut i = 0;
-                    let mut digits = STEAM_CHARS;
+                    let mut digits: &[u8] = STEAM_CHARS;
                     let index = loop {
                         match digits {
                             [x, _rest @ ..] if *x == *byte => break i,
@@ -118,7 +118,7 @@ impl Token {
                     place *= radix;
                 }
 
-                value as u32
+                value
             }
         };
 
@@ -130,7 +130,7 @@ impl Token {
             Algorithm::SHA1 | Algorithm::SHA256 | Algorithm::SHA512 => 10_u32.checked_pow(digits as u32)
                 .expect("a `digits` value over 9 is a guaranteed corruption as 10^10 is 10_000_000_000, which does not fit in an u32."),
             #[cfg(feature = "steam")]
-            Algorithm::Steam => (STEAM_CHARS.len() as u32).checked_pow(digits as u32)
+            Algorithm::Steam => STEAM_RADIX.checked_pow(digits as u32)
                 .expect("a `digits` value over 6 is a guaranteed corruption as 26^7 is 8_031_810_176, which does not fit in an u32."),
         }
     }
@@ -164,15 +164,13 @@ impl fmt::Display for Token {
             ),
             #[cfg(feature = "steam")]
             Algorithm::Steam => {
-                use core::fmt::Write as _;
+                use fmt::Write as _;
 
-                if self.digits >= 7 {
-                    panic!("a `digits` value over 6 is a guaranteed corruption as 26^7 is 8_031_810_176, which does not fit in an u32.")
-                }
+                assert!(self.digits < 7, "a `digits` value over 6 is a guaranteed corruption as 26^7 is 8_031_810_176, which does not fit in an u32.");
 
                 let chars = (0..self.digits).scan(self.value, |value, _| {
                     let digit = *value as usize % STEAM_CHARS.len();
-                    *value /= STEAM_CHARS.len() as u32;
+                    *value /= STEAM_RADIX;
                     Some(char::from(STEAM_CHARS[digit]))
                 });
 
@@ -186,9 +184,13 @@ impl fmt::Display for Token {
     }
 }
 
-/// Alphabet for Steam tokens.
+/// Number of characters in the Steam token alphabet.
 #[cfg(feature = "steam")]
-const STEAM_CHARS: &[u8] = b"23456789BCDFGHJKMNPQRTVWXY";
+const STEAM_RADIX: u32 = 26;
+
+/// Alphabet for Steam tokens, with its length checked against the radix.
+#[cfg(feature = "steam")]
+const STEAM_CHARS: &[u8; STEAM_RADIX as usize] = b"23456789BCDFGHJKMNPQRTVWXY";
 
 #[cfg(test)]
 mod tests {
@@ -284,17 +286,17 @@ mod tests {
     /// Tests that [`Token::from_signature`] works as expected:
     /// * Last byte used as an offset
     /// * offset..offset + 4 treated as a big-endian [`u32`]
-    /// * Passed into [Token::new]
+    /// * Passed into [`Token::new`]
     #[test]
     fn from_signature() {
         for &alg in ALL_ALGORITHMS {
             let digits = DIGITS;
             let modulo = Token::modulo(alg, digits);
             for value in 0..modulo.min(MAX_TOKEN) {
-                for offset in 0..4 {
+                for offset in 0u8..4 {
                     let mut signature = [0; 8];
-                    *signature.last_mut().unwrap() = offset as u8;
-                    signature[offset..][..4].copy_from_slice(&value.to_be_bytes());
+                    *signature.last_mut().unwrap() = offset;
+                    signature[usize::from(offset)..][..4].copy_from_slice(&value.to_be_bytes());
 
                     assert_eq!(
                         Token::new(alg, digits, value),
@@ -312,7 +314,7 @@ mod tests {
         let invalid_token_for_sha1 = "abc123";
         let token = Token::try_from_formatted_string(
             Algorithm::SHA1,
-            invalid_token_for_sha1.len() as u8,
+            u8::try_from(invalid_token_for_sha1.len()).unwrap(),
             invalid_token_for_sha1,
         );
         assert_eq!(token, None);

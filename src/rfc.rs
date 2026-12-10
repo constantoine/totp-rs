@@ -40,12 +40,12 @@ pub fn assert_account_name_valid(account_name: &str) -> Result<(), TotpError> {
 
 // Checks that issuer is either unset (not recommended) or doesn't contain `:`.
 #[cfg(feature = "otpauth")]
-pub fn assert_issuer_valid(issuer: &Option<impl AsRef<str>>) -> Result<(), TotpError> {
+pub fn assert_issuer_valid(issuer: Option<&str>) -> Result<(), TotpError> {
     if let Some(issuer) = issuer
-        && issuer.as_ref().contains(':')
+        && issuer.contains(':')
     {
         return Err(TotpError::InvalidIssuer {
-            issuer: issuer.as_ref().into(),
+            issuer: issuer.into(),
         });
     }
 
