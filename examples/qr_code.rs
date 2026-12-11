@@ -14,5 +14,5 @@ fn main() {
 
     let qr_code = totp.to_qr_base64().unwrap();
 
-    println!("QR Code (base64): {}", qr_code)
+    println!("QR Code (base64): {qr_code}");
 }

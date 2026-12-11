@@ -15,7 +15,7 @@ impl crate::Totp {
     /// With the `steam` feature, a URL is recognized as a Steam token if its
     /// host is `steam`, its `algorithm` parameter is `STEAM`, or its issuer is
     /// `Steam` (case-insensitive). Such a URL is normalized to
-    /// [Algorithm::Steam], 5 digits, and the issuer `Steam`. Explicit
+    /// [`Algorithm::Steam`], 5 digits, and the issuer `Steam`. Explicit
     /// `algorithm`, `digits`, or `issuer` parameters saying otherwise are
     /// overridden. A non-Steam TOTP whose issuer is literally "Steam" can
     /// therefore not round-trip through a URL and will generate incorrect data.
@@ -23,7 +23,7 @@ impl crate::Totp {
     /// # Errors
     ///
     /// If decoding the URL fails, an error will be surfaced.
-    /// Outside of that, the error cases are the same as [Builder::build].
+    /// Outside of that, the error cases are the same as [`Builder::build`].
     pub fn from_url<S: AsRef<str>>(url: S) -> Result<Totp, TotpError> {
         let builder = Self::parts_from_url(url)?;
 
@@ -36,7 +36,7 @@ impl crate::Totp {
 
     /// Generate a TOTP from the standard otpauth URL, using [`Builder::build_noncompliant`] internally.
     ///
-    /// Steam URLs are normalized the same way as in [Totp::from_url].
+    /// Steam URLs are normalized the same way as in [`Totp::from_url`].
     ///
     /// # Errors
     ///
@@ -53,7 +53,7 @@ impl crate::Totp {
     }
 
     /// Parse the TOTP parts from the standard otpauth URL.
-    /// It returns a builder with defaults values from [Builder::new] + info from the URL.
+    /// It returns a builder with defaults values from [`Builder::new`] + info from the URL.
     /// Notable exception: A secret will not be supplied automatically if `gen_secret` is enabled.
     fn parts_from_url<S: AsRef<str>>(url: S) -> Result<Builder, TotpError> {
         let url = Url::parse(url.as_ref()).map_err(TotpError::UrlParse)?;
@@ -133,7 +133,7 @@ impl crate::Totp {
                         && param_issuer.as_str() != issuer.as_ref().unwrap()
                     {
                         return Err(TotpError::IssuerMismatch {
-                            path: issuer.as_ref().unwrap().to_string(),
+                            path: issuer.as_ref().unwrap().clone(),
                             query: param_issuer,
                         });
                     }
@@ -168,8 +168,8 @@ impl crate::Totp {
     ///
     /// # Errors
     ///
-    /// - [TotpError::AccountNameNotSet] if no account name was set on the [Totp].
-    /// - [TotpError::InvalidAccountName] if the account name contains a `:`.
+    /// - [`TotpError::AccountNameNotSet`] if no account name was set on the [`Totp`].
+    /// - [`TotpError::InvalidAccountName`] if the account name contains a `:`.
     pub fn to_url(&self) -> Result<String, TotpError> {
         #[cfg(feature = "otpauth")]
         crate::rfc::assert_account_name_valid(&self.account_name)?;
@@ -202,8 +202,8 @@ impl crate::Totp {
         }
         let label = if let Some(issuer) = &self.issuer {
             let issuer = percent_encode(issuer);
-            params.push(format!("issuer={}", issuer));
-            format!("{}:{}", issuer, account_name)
+            params.push(format!("issuer={issuer}"));
+            format!("{issuer}:{account_name}")
         } else {
             account_name
         };
@@ -274,7 +274,7 @@ mod tests {
         assert_eq!(totp.algorithm, Algorithm::SHA1);
         assert_eq!(totp.digits, 6);
         assert_eq!(totp.skew, 1);
-        assert_eq!(totp.step, 30)
+        assert_eq!(totp.step, 30);
     }
 
     #[test]
@@ -367,7 +367,7 @@ mod tests {
             )
             .is_err()
         );
-        assert!(Totp::from_url("otpauth://totp/Github:constantoine%40github.com?issuer=GitHub&secret=KRSXG5CTMVRXEZLUKN2XAZLSKNSWG4TFOQ&digits=6&algorithm=SHA1").is_err())
+        assert!(Totp::from_url("otpauth://totp/Github:constantoine%40github.com?issuer=GitHub&secret=KRSXG5CTMVRXEZLUKN2XAZLSKNSWG4TFOQ&digits=6&algorithm=SHA1").is_err());
     }
 
     #[test]

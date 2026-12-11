@@ -37,6 +37,7 @@ pub enum Algorithm {
 
 impl Algorithm {
     /// Returns a name for this algorithm.
+    #[must_use]
     pub const fn as_str(&self) -> &str {
         match self {
             Algorithm::SHA1 => "SHA1",
@@ -180,7 +181,7 @@ mod tests {
         let algorithm = Algorithm::from_str("not a real algorithm");
         assert!(matches!(algorithm, Err(UnsupportedAlgorithm { .. })));
         let error = algorithm.unwrap_err();
-        assert!(format!("{:?}", error).starts_with("Unsupported Algorithm"));
+        assert!(format!("{error:?}").starts_with("Unsupported Algorithm"));
     }
 
     #[cfg(feature = "alloc")]
@@ -243,11 +244,11 @@ mod tests {
     fn signing_test() {
         for &alg in ALL_ALGORITHMS {
             let key = "TestSecretSuperSecret".as_bytes();
-            let data = 123456;
+            let data = 123_456;
 
             let signature = alg.sign(key, data);
 
-            assert!(!signature.as_ref().is_empty());
+            assert_ne!(signature.as_ref(), []);
         }
     }
 }

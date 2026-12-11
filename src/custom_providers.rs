@@ -4,18 +4,21 @@ use crate::{Algorithm, Builder};
 #[cfg(feature = "steam")]
 #[cfg_attr(docsrs, doc(cfg(feature = "steam")))]
 impl Builder {
-    /// New Builder as created by [Self::new], that is then modified to have the `algorithm` and `digits` options
+    /// New Builder as created by [`Self::new`], that is then modified to have the `algorithm` and `digits` options
     /// to the values Steam uses.
     ///
-    /// It is equivalent to calling [Self::new] followed by [Self::with_algorithm]\([Algorithm::Steam]) and [Self::with_digits]\(5).
+    /// It is equivalent to calling [`Self::new`] followed by [`Self::with_algorithm`]\([`Algorithm::Steam`]) and [`Self::with_digits`]\(5).
     /// If `otpauth` is enabled, will set `issuer` to `Some("Steam")`.
     ///
     /// <div class="warning">
-    ///   Calling [self::with_step_duration], [with::with_algorithm] and [with_digits]
-    ///   will lead to an incorrect code generation.
+    ///
+    /// Calling [`Self::with_step_duration`], [`Self::with_algorithm`] and [`Self::with_digits`]
+    /// will lead to an incorrect code generation.
+    ///
     /// </div>
     #[cfg(feature = "steam")]
     #[cfg_attr(docsrs, doc(cfg(feature = "steam")))]
+    #[must_use]
     pub fn new_steam() -> Self {
         let new = Self::new().with_algorithm(Algorithm::Steam).with_digits(5);
 
