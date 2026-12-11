@@ -186,11 +186,11 @@ impl fmt::Display for Token {
 
 /// Number of characters in the Steam token alphabet.
 #[cfg(feature = "steam")]
-const STEAM_RADIX: u32 = 26;
+const STEAM_RADIX: u32 = STEAM_CHARS.len() as u32;
 
 /// Alphabet for Steam tokens, with its length checked against the radix.
 #[cfg(feature = "steam")]
-const STEAM_CHARS: &[u8; STEAM_RADIX as usize] = b"23456789BCDFGHJKMNPQRTVWXY";
+const STEAM_CHARS: &[u8] = b"23456789BCDFGHJKMNPQRTVWXY";
 
 #[cfg(test)]
 mod tests {
