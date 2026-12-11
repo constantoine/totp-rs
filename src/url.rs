@@ -168,7 +168,7 @@ impl crate::Totp {
     ///
     /// # Errors
     ///
-    /// - [`TotpError::AccountNameNotSet`] if no account name was set on the [Totp].
+    /// - [`TotpError::AccountNameNotSet`] if no account name was set on the [`Totp`].
     /// - [`TotpError::InvalidAccountName`] if the account name contains a `:`.
     pub fn to_url(&self) -> Result<String, TotpError> {
         #[cfg(feature = "otpauth")]

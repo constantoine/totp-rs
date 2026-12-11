@@ -110,9 +110,9 @@ fn system_time() -> u64 {
         .as_secs()
 }
 
-/// TOTP holds informations as to how to generate an auth code and validate it. Its [secret](struct.Totp.html#structfield.secret) field is sensitive data, treat it accordingly.
+/// TOTP holds informations as to how to generate an auth code and validate it. Its [`secret`](Self::secret) field is sensitive data, treat it accordingly.
 ///
-/// Comparison via [`PartialEq`] uses [Secret]'s constant-time equality for the secret field.
+/// Comparison via [`PartialEq`] uses [`Secret`]'s constant-time equality for the secret field.
 #[derive(Debug, Clone, PartialEq, Eq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "zeroize", derive(zeroize::Zeroize, zeroize::ZeroizeOnDrop))]
@@ -302,7 +302,7 @@ impl Totp {
         self.generate(system_time())
     }
 
-    /// Will check if token is valid given the provided timestamp in seconds, accounting [skew](struct.Totp.html#structfield.skew)
+    /// Will check if token is valid given the provided timestamp in seconds, accounting [`skew`](Self::skew)
     /// If the token is valid, return the matched step.
     ///
     /// <div class="warning">
@@ -325,7 +325,7 @@ impl Totp {
         window.find(|&counter| self.generate(counter * self.step) == token)
     }
 
-    /// Will check if token is valid by current system time, accounting [skew](struct.Totp.html#structfield.skew)
+    /// Will check if token is valid by current system time, accounting [`skew`](Self::skew)
     /// If the token is valid, return the matched step.
     ///
     /// <div class="warning">
