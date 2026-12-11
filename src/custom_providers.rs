@@ -11,8 +11,10 @@ impl Builder {
     /// If `otpauth` is enabled, will set `issuer` to `Some("Steam")`.
     ///
     /// <div class="warning">
-    ///   Calling [self::with_step_duration], [with::with_algorithm] and [with_digits]
-    ///   will lead to an incorrect code generation.
+    ///
+    /// Calling [`Self::with_step_duration`], [`Self::with_algorithm`] and [`Self::with_digits`]
+    /// will lead to an incorrect code generation.
+    ///
     /// </div>
     #[cfg(feature = "steam")]
     #[cfg_attr(docsrs, doc(cfg(feature = "steam")))]

@@ -1,6 +1,6 @@
 use crate::{Algorithm, Secret, Totp, TotpError};
 
-/// Builder used to build a [Totp] with sane defaults.
+/// Builder used to build a [`Totp`] with sane defaults.
 /// Because it contains the sensitive data of the HMAC secret, treat it accordingly.
 #[derive(Clone, Debug)]
 #[cfg_attr(feature = "zeroize", derive(zeroize::Zeroize, zeroize::ZeroizeOnDrop))]
@@ -25,7 +25,7 @@ impl Default for Builder {
 }
 
 impl Builder {
-    /// New [Builder] for [Totp].
+    /// New [`Builder`] for [`Totp`].
     /// If `gen_secret` is enabled, [`Self::build`] and [`Self::build_noncompliant`] will generate a new, safe-to-use, secret. [`Self::new`] does not generate it eagerly.
     /// in case `gen_secret` is enabled, [`Totp::default`] will be equivalent to calling [`Self::new`] followed by [`Self::build_noncompliant`].
     #[must_use]
@@ -106,9 +106,13 @@ impl Builder {
     /// The "constantoine@github.com" part of "Github:constantoine@github.com". Must not contain a colon `:`
     /// For example, the name of your user's account.
     ///
-    /// <div class="warning">The account name is not required by `build`: a `Totp` built without one
-    /// can still generate and check tokens. It is only required by `Totp::to_url` (and therefore the
-    /// QR helpers), which return `TotpError::AccountNameNotSet` if it was never set.</div>
+    /// <div class="warning">
+    ///
+    /// The account name is not required by [`Self::build`]: a [`Totp`] built without one
+    /// can still generate and check tokens. It is only required by [`Totp::to_url`] (and therefore the
+    /// QR helpers), which return [`TotpError::AccountNameNotSet`] if it was never set.
+    ///
+    /// </div>
     #[cfg(feature = "otpauth")]
     #[cfg_attr(docsrs, doc(cfg(feature = "otpauth")))]
     #[must_use]
@@ -133,7 +137,7 @@ impl Builder {
         self
     }
 
-    /// Consume the builder into a [Totp]. See [its method's docs](struct.Builder.html#impl-Builder) for reference about each values.
+    /// Consume the builder into a [`Totp`]. See [its method's docs](struct.Builder.html#impl-Builder) for reference about each values.
     ///
     /// # Example
     ///
@@ -158,9 +162,13 @@ impl Builder {
     /// - If `step_duration` is 0.
     /// - If `issuer` or `account_name` contain the character ':' (`otpauth` feature).
     ///
-    /// <div class="warning">With the `otpauth` feature, an unset or empty `account_name` is accepted
-    /// here so that a `Totp` can still be built for generate/check only. It only causes
-    /// `Totp::to_url` to fail later (with `TotpError::AccountNameNotSet`), not `build`.</div>
+    /// <div class="warning">
+    ///
+    /// With the `otpauth` feature, an unset or empty `account_name` is accepted
+    /// here so that a [`Totp`] can still be built for generate/check only. It only causes
+    /// [`Totp::to_url`] to fail later (with [`TotpError::AccountNameNotSet`]), not `build`.
+    ///
+    /// </div>
     #[cfg_attr(not(feature = "gen_secret"), allow(unused_mut))]
     pub fn build(mut self) -> Result<Totp, TotpError> {
         #[cfg(feature = "gen_secret")]
@@ -204,15 +212,21 @@ impl Builder {
         Ok(self.build_noncompliant())
     }
 
-    /// Consume the builder into a [Totp], without checking the values for RFC. See [its method's docs](struct.Builder.html#impl-Builder) for reference about each values.
+    /// Consume the builder into a [`Totp`], without checking the values for RFC. See [its method's docs](struct.Builder.html#impl-Builder) for reference about each values.
     ///
-    /// <div class="warning">Logical errors, such as a step_duration of 0, could cause other functions such as [Totp::generate] to panic.</div>
+    /// <div class="warning">
+    ///
+    /// Logical errors, such as a `step_duration` of 0, could cause other functions such as [`Totp::generate`] to panic.
+    ///
+    /// </div>
     /// <div class="warning">Due to how the algorithm works, a value of 10 or more will panic upon trying to generate a code.</div>
     /// <div class="warning">
-    ///     Without the `gen_secret` feature, calling this method without
-    ///     [Self::with_secret] produces a [Totp] with an empty secret:
-    ///     it works, but generates the same predictable token sequence for every
-    ///     such instance.
+    ///
+    /// Without the `gen_secret` feature, calling this method without
+    /// [`Self::with_secret`] produces a [`Totp`] with an empty secret:
+    /// it works, but generates the same predictable token sequence for every
+    /// such instance.
+    ///
     /// </div>
     ///
     /// # Example

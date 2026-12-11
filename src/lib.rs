@@ -152,7 +152,7 @@ pub struct Totp {
 }
 
 impl Totp {
-    /// Get currently used [Algorithm].
+    /// Get currently used [`Algorithm`].
     /// See [`Builder::with_algorithm`] for more details on this value.
     #[must_use]
     pub const fn algorithm(&self) -> Algorithm {

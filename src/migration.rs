@@ -302,7 +302,7 @@ impl Secret {
 }
 
 impl Builder {
-    /// Only present to mirror [Rfc6238] during migration.
+    /// Only present to mirror [`Rfc6238`] during migration.
     /// See [`Builder::with_secret`] for more details on the values that would be used here.
     ///
     /// # Errors
@@ -318,7 +318,7 @@ impl Builder {
         Ok(Builder::new().with_secret(secret))
     }
 
-    /// Only present to mirror [Rfc6238] during migration.
+    /// Only present to mirror [`Rfc6238`] during migration.
     /// See [`Builder::with_digits`] for more details on this value.
     ///
     /// # Errors
@@ -330,7 +330,7 @@ impl Builder {
         Ok(())
     }
 
-    /// Only present to mirror [Rfc6238] during migration.
+    /// Only present to mirror [`Rfc6238`] during migration.
     /// See [`Builder::with_issuer`] for more details on this value.
     #[cfg(feature = "otpauth")]
     #[cfg_attr(docsrs, doc(cfg(feature = "otpauth")))]
@@ -339,7 +339,7 @@ impl Builder {
         *self = core::mem::take(self).with_issuer(Some(value));
     }
 
-    /// Only present to mirror [Rfc6238] during migration.
+    /// Only present to mirror [`Rfc6238`] during migration.
     /// See [`Builder::with_account_name`] for more details on this value.
     #[cfg(feature = "otpauth")]
     #[cfg_attr(docsrs, doc(cfg(feature = "otpauth")))]
